@@ -207,7 +207,7 @@ const FloatingChatbot = () => {
         >
           {/* Header */}
           <header
-            className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-surface-2 px-4 py-3"
+            className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-surface-2 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]"
             style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 0.75rem)" }}
           >
             <div className="flex min-w-0 flex-1 flex-col">
@@ -232,7 +232,7 @@ const FloatingChatbot = () => {
                 className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
               >
                 <div
-                  className={`max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
+                  className={`max-w-[85%] whitespace-pre-wrap break-words [text-align:left] [hyphens:manual] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
                     m.role === "user"
                       ? "bg-primary text-primary-foreground rounded-br-md"
                       : "bg-surface-2 text-foreground rounded-bl-md"
@@ -270,7 +270,7 @@ const FloatingChatbot = () => {
           {/* Input */}
           <form
             onSubmit={send}
-            className="border-t border-border bg-background px-3 py-3"
+            className="border-t border-border bg-background px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
             style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 0.75rem)" }}
           >
             {/* Honeypot — invisible to humans, irresistible to bots. */}
@@ -292,7 +292,7 @@ const FloatingChatbot = () => {
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={t.chatbot.placeholder}
                 disabled={isStreaming}
-                className="min-w-0 flex-1 rounded-full border border-input bg-surface-2 px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-60"
+                className="min-w-0 flex-1 rounded-full border border-input bg-surface-2 px-4 py-2.5 text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-60"
                 maxLength={1000}
               />
               <button
