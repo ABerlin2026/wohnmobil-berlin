@@ -10,11 +10,15 @@ const QrRedirect = () => {
     const key = `qr-scan-${source}`;
     const done = () => navigate("/", { replace: true });
     if (sessionStorage.getItem(key)) return done();
-    sessionStorage.setItem(key, "1");
-    const timer = setTimeout(done, 1500);
+    const timer = setTimeout(done, 2500);
     supabase.functions
       .invoke("qr-scan", { body: { source } })
-      .catch(() => {})
+      .then(({ error }) => {
+        // Only mark as reported after a confirmed delivery, so a failed scan is retried on the next visit.
+        if (error) console.error("qr-scan failed:", error);
+        else sessionStorage.setItem(key, "1");
+      })
+      .catch((e) => console.error("qr-scan failed:", e))
       .finally(() => {
         clearTimeout(timer);
         done();

@@ -32,8 +32,7 @@ Deno.serve(async (req) => {
       if (res.ok) return json({ ok: true });
       const details = await res.text();
       console.error(`Telegram bot failed [${res.status}]: ${details}`);
-      // Fall through to the gateway bot only while the recipient has not started the new bot yet (403).
-      if (res.status !== 403) return json({ error: 'telegram failed', status: res.status, details }, 502);
+      // Any failure of the dedicated bot falls through to the gateway bot as backup.
     }
 
     // Fallback: connector gateway (previous bot).
