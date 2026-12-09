@@ -1,3 +1,6 @@
 # Technical Decisions
 
 - Telegram QR notifications use the project's own bot @wohnmobil_berlin_bot via secret `TELEGRAM_BOT_TOKEN` (direct Bot API in `qr-scan`), with the old connector gateway bot only as 403 fallback. Why: user wanted a dedicated bot for this site, separate from the personal "Ingo's Telegram" connection used elsewhere.
+- Supabase auth options come only from `src/lib/authEnvironment.ts` (`resolveAuthOptions()` in `client.ts`); never reintroduce `previewAuthStorage` / any postMessage or cross-origin session sharing. Why: the preview auth broker moved session tokens across origins; `src/test/authBrokerGuard.test.ts` and `vite-plugins/blockPreviewAuthBroker.ts` guard against regeneration.
+- Every admin route element in `src/App.tsx` must be wrapped in `AdminAccessGate`, and every admin logout must go through `adminSignOut()` in `src/admin/adminSession.ts` (never call `supabase.auth.signOut()` directly in UI). Why: one place blocks admin on previews/frames, locks views on unconfirmed logout and clears cached data.
+- `public/robots.txt`: each allowing user-agent group must repeat the `/admin` and `/unsubscribe` disallows; `src/test/crawler.test.ts` enforces it. Why: crawlers read only their most specific group.

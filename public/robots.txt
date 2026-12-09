@@ -1,24 +1,43 @@
+# Hinweis: robots.txt ist kein Zugriffsschutz, sondern nur eine Bitte an Crawler.
+# Jede Gruppe wiederholt die internen Ausschlüsse, weil ein Crawler nur die
+# spezifischste passende Gruppe auswertet.
+
+# Normale Suchmaschinen und alle übrigen Crawler
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /unsubscribe
 
-# KI-/LLM-Crawler ausdrücklich erlaubt
-User-agent: GPTBot
-Allow: /
-
+# KI-Suche (Antworten mit Quellenangabe) – ausdrücklich erlaubt
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /admin
+Disallow: /unsubscribe
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /admin
+Disallow: /unsubscribe
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /admin
+Disallow: /unsubscribe
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /unsubscribe
+
+# KI-Training – nicht erlaubt
+User-agent: GPTBot
+Disallow: /
 
 User-agent: ClaudeBot
-Allow: /
+Disallow: /
 
 User-agent: Google-Extended
-Allow: /
+Disallow: /
 
 # Maschinenlesbare Volltext-Zusammenfassung für LLMs
 # https://wohnmobil-berlin.de/llms.txt

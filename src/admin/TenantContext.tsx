@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -59,7 +59,12 @@ export const TenantProvider = ({ children }: { children: React.ReactNode }) => {
   const [isPlatformAdmin, setIsPlatformAdmin] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Jede neue Ladeanforderung (auch die Abmeldung) macht ältere, noch laufende ungültig,
+  // damit eine verspätete Antwort keine Daten wieder einblenden kann.
+  const loadSeq = useRef(0);
+
   const load = useCallback(async (currentSession: Session | null) => {
+    const seq = ++loadSeq.current;
     if (!currentSession) {
       setTenants([]);
       setRole(null);
@@ -72,6 +77,7 @@ export const TenantProvider = ({ children }: { children: React.ReactNode }) => {
       supabase.from("user_roles").select("role").eq("user_id", currentSession.user.id),
       supabase.from("tenant_members").select("tenant_id, role"),
     ]);
+    if (seq !== loadSeq.current) return;
 
     const platform = (roleRows ?? []).some(
       (row) => row.role === "platform_admin" || row.role === "admin",
@@ -86,6 +92,7 @@ export const TenantProvider = ({ children }: { children: React.ReactNode }) => {
       )
 
       .order("name");
+    if (seq !== loadSeq.current) return;
 
     if (memberError || tenantError) {
       setError(memberError?.message ?? tenantError?.message ?? null);
@@ -117,9 +124,10 @@ export const TenantProvider = ({ children }: { children: React.ReactNode }) => {
       setSession(data.session);
       void load(data.session);
     });
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, next) => {
-      setSession(next);
-      void load(next);
+    const { data: sub } = supabase.auth.onAuthStateChange((event, next) => {
+      const current = event === "SIGNED_OUT" ? null : next;
+      setSession(current);
+      void load(current);
     });
     return () => {
       active = false;

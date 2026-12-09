@@ -15,6 +15,15 @@ const Unsubscribe = () => {
   const [status, setStatus] = useState<Status>("loading");
   const [errorMsg, setErrorMsg] = useState<string>("");
 
+  // Der Abmelde-Link enthält ein Token in der Adresse: keinen Referrer weitergeben.
+  useEffect(() => {
+    const meta = document.createElement("meta");
+    meta.setAttribute("name", "referrer");
+    meta.setAttribute("content", "no-referrer");
+    document.head.appendChild(meta);
+    return () => meta.remove();
+  }, []);
+
   useEffect(() => {
     if (!token) {
       setStatus("invalid");
@@ -25,7 +34,7 @@ const Unsubscribe = () => {
       try {
         const res = await fetch(
           `${SUPABASE_URL}/functions/v1/handle-email-unsubscribe?token=${encodeURIComponent(token)}`,
-          { headers: { apikey: SUPABASE_ANON_KEY } },
+          { headers: { apikey: SUPABASE_ANON_KEY }, referrerPolicy: "no-referrer", cache: "no-store" },
         );
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.valid === true) {
@@ -49,6 +58,8 @@ const Unsubscribe = () => {
     try {
       const res = await fetch(`${SUPABASE_URL}/functions/v1/handle-email-unsubscribe`, {
         method: "POST",
+        referrerPolicy: "no-referrer",
+        cache: "no-store",
         headers: { "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY },
         body: JSON.stringify({ token }),
       });

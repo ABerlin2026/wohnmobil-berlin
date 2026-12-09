@@ -1,5 +1,6 @@
 import { PropsWithChildren, useEffect, useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   Building2,
   CalendarDays,
@@ -17,7 +18,7 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { adminSignOut } from "@/admin/adminSession";
 import { useTenant } from "@/admin/TenantContext";
 import { cn } from "@/lib/utils";
 import logo from "@/assets/logo-camper-berlin.png";
@@ -37,7 +38,7 @@ const links = [
 const STORAGE_KEY = "admin-sidebar-collapsed";
 
 const AdminShell = ({ children }: PropsWithChildren) => {
-  const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { tenant, tenants, isPlatformAdmin, switchTenant, role } = useTenant();
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(() => {
@@ -49,9 +50,9 @@ const AdminShell = ({ children }: PropsWithChildren) => {
     window.localStorage.setItem(STORAGE_KEY, collapsed ? "1" : "0");
   }, [collapsed]);
 
-  const signOut = async () => {
-    await supabase.auth.signOut();
-    navigate("/admin/login", { replace: true });
+  // Sperrt die Verwaltung sofort; Weiterleitung erst nach bestätigter Abmeldung (AdminAccessGate).
+  const signOut = () => {
+    void adminSignOut(queryClient);
   };
 
   const nav = (mini = false) => (

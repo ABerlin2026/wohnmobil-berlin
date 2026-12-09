@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import PageSEO from "@/components/PageSEO";
+import { useQueryClient } from "@tanstack/react-query";
+import { adminSignOut } from "@/admin/adminSession";
 
 interface ChatbotEvent {
   id: string;
@@ -22,6 +24,7 @@ interface ChatUsageRow {
 
 const AdminChatbotStats = () => {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [loading, setLoading] = useState(true);
   const [authorized, setAuthorized] = useState(false);
   const [events, setEvents] = useState<ChatbotEvent[]>([]);
@@ -29,8 +32,11 @@ const AdminChatbotStats = () => {
   const [days, setDays] = useState(30);
 
   useEffect(() => {
+    // Verspätete Antworten (nach Abmeldung, Seitenwechsel oder Zeitraumwechsel) werden verworfen.
+    let cancelled = false;
     (async () => {
       const { data: sessionData } = await supabase.auth.getSession();
+      if (cancelled) return;
       if (!sessionData.session) {
         navigate("/admin/login", { replace: true });
         return;
@@ -40,6 +46,7 @@ const AdminChatbotStats = () => {
         .select("role")
         .eq("user_id", sessionData.session.user.id)
         .eq("role", "admin");
+      if (cancelled) return;
       if (!roles || roles.length === 0) {
         setAuthorized(false);
         setLoading(false);
@@ -64,11 +71,15 @@ const AdminChatbotStats = () => {
           .gte("usage_date", sinceIso.slice(0, 10))
           .order("usage_date", { ascending: false }),
       ]);
+      if (cancelled) return;
 
       setEvents((evRes.data ?? []) as ChatbotEvent[]);
       setUsage((usRes.data ?? []) as ChatUsageRow[]);
       setLoading(false);
     })();
+    return () => {
+      cancelled = true;
+    };
   }, [navigate, days]);
 
   const stats = useMemo(() => {
@@ -93,9 +104,12 @@ const AdminChatbotStats = () => {
     return { opens: opens.length, sends: sends.length, uniqueSessions, conversionRate, topPages, totalTokens, totalRequests, estimatedUsd };
   }, [events, usage]);
 
-  const signOut = async () => {
-    await supabase.auth.signOut();
-    navigate("/admin/login", { replace: true });
+  // Daten sofort leeren; Sperre und Weiterleitung übernimmt AdminAccessGate.
+  const signOut = () => {
+    setEvents([]);
+    setUsage([]);
+    setAuthorized(false);
+    void adminSignOut(queryClient);
   };
 
   if (loading) return <main className="p-8 text-muted-foreground">Lädt…</main>;

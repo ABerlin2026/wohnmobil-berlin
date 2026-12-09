@@ -9,6 +9,7 @@ import Index from "./pages/Index.tsx";
 import ScrollToTop from "./components/ScrollToTop";
 import { TenantProvider } from "@/admin/TenantContext";
 import AdminGuard from "@/components/admin/AdminGuard";
+import AdminAccessGate from "@/components/admin/AdminAccessGate";
 
 // Code-split sub-pages and the chatbot to reduce the initial JS bundle.
 // These are not needed on the landing page ("/") for first paint.
@@ -69,11 +70,12 @@ const App = () => (
               <Route path="/reisetipps" element={<Reisetipps />} />
               <Route path="/reisetipps/:slug" element={<Reisetipp />} />
               <Route path="/qr/:source" element={<QrRedirect />} />
-              <Route path="/admin/login" element={<AdminLogin />} />
-              <Route path="/admin/chatbot-stats" element={<AdminChatbotStats />} />
+              <Route path="/admin/login" element={<AdminAccessGate><AdminLogin /></AdminAccessGate>} />
+              <Route path="/admin/chatbot-stats" element={<AdminAccessGate><AdminChatbotStats /></AdminAccessGate>} />
               <Route
                 path="/admin/*"
                 element={
+                  <AdminAccessGate>
                   <TenantProvider>
                     <AdminGuard>
                       <Routes>
@@ -100,6 +102,7 @@ const App = () => (
                       </Routes>
                     </AdminGuard>
                   </TenantProvider>
+                  </AdminAccessGate>
                 }
               />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
